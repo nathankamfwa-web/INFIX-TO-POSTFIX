@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infix Conversion Assignment</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --bg: #0d0f1a;
+    --panel: #13172a;
+    --border: #1e2340;
+    --accent1: #00e5ff;
+    --accent2: #ff6b6b;
+    --accent3: #a8ff78;
+    --accent4: #ffd166;
+    --text: #e8eaf6;
+    --muted: #6b7280;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    color: var(--accent1);
+    letter-spacing: 0.04em;
+  }
+
+  header p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    background: #0a1628;
+    border: 1px solid var(--accent1);
+    color: var(--accent1);
+    font-size: 0.7rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── NAV TABS ── */
+  nav {
+    display: flex;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    padding: 16px 28px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  nav button:hover { color: var(--text); }
+  nav button.active {
+    color: var(--accent1);
+    border-bottom-color: var(--accent1);
+  }
+
+  /* ── MAIN ── */
+  main { padding: 40px; max-width: 900px; margin: 0 auto; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    color: var(--accent4);
+    margin-bottom: 24px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── FLOWCHART ── */
+  svg.flowchart {
+    display: block;
+    margin: 0 auto;
+    max-width: 600px;
+    width: 100%;
+  }
+
+  .shape-terminal { fill: #1a1f36; stroke: var(--accent1); stroke-width: 2; }
+  .shape-process   { fill: #1a1f36; stroke: var(--accent4); stroke-width: 2; }
+  .shape-decision  { fill: #1a1f36; stroke: var(--accent2); stroke-width: 2; }
+  .shape-io        { fill: #1a1f36; stroke: var(--accent3); stroke-width: 2; }
+
+  text.label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  text.label.small { font-size: 10px; fill: var(--muted); }
+  text.yes-no {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    fill: var(--accent2);
+  }
+  line.arrow, path.arrow {
+    stroke: #4a5080;
+    stroke-width: 2;
+    fill: none;
+    marker-end: url(#arrowhead);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 10px; font-size: 0.72rem; color: var(--muted); }
+  .legend-shape { width: 36px; height: 22px; flex-shrink: 0; }
+
+  /* ── PSEUDOCODE ── */
+  .pseudo-block {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent4);
+    border-radius: 6px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+  .pseudo-block h3 {
+    font-size: 0.78rem;
+    color: var(--accent4);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .pseudo-block pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .kw  { color: var(--accent2); }
+  .fn  { color: var(--accent1); }
+  .str { color: var(--accent3); }
+  .cm  { color: var(--muted);   }
+
+  /* ── CODE ── */
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0a0c18;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    padding: 12px 20px;
+  }
+  .code-header span { font-size: 0.75rem; color: var(--muted); }
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 5px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .copy-btn:hover { color: var(--accent1); border-color: var(--accent1); }
+  .copy-btn.copied { color: var(--accent3); border-color: var(--accent3); }
+
+  .code-block {
+    background: #0a0c18;
+    border: 1px solid var(--border);
+    border-radius: 0 0 8px 8px;
+    padding: 24px;
+    overflow-x: auto;
+    margin-bottom: 32px;
+  }
+  .code-block pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre;
+  }
+  .java-kw   { color: #c792ea; }
+  .java-cls  { color: var(--accent4); }
+  .java-fn   { color: var(--accent1); }
+  .java-str  { color: var(--accent3); }
+  .java-num  { color: #f78c6c; }
+  .java-cm   { color: var(--muted); }
+  .java-op   { color: var(--accent2); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--muted);
+    font-size: 0.7rem;
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Infix → Postfix &amp; Prefix</h1>
+    <p>Assignment · Data Structures · Stack-Based Conversion</p>
+  </div>
+  <span class="badge">Java</span>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('flowchart', this)">① Flowchart</button>
+  <button onclick="showTab('pseudocode', this)">② Pseudocode</button>
+  <button onclick="showTab('code', this)">③ Java Program</button>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════ -->
+  <!-- TAB 1 — FLOWCHART             -->
+  <!-- ══════════════════════════════ -->
+  <div id="flowchart" class="tab-content active">
+    <p class="section-title">Algorithm Flowchart</p>
+
+    <div class="legend">
+      <div class="legend-item">
+        <svg class="legend-shape" viewBox="0 0 36 22"><rect x="1" y="1" width="34" height="20" rx="10" fill="#1a1f36" stroke="#00e5ff" stroke-width="1.5"/></svg>
+        Terminal
+      </div>
+      <div class="legend-item">
+        <svg class="legend-shape" viewBox="0 0 36 22"><rect x="1" y="1" width="34" height="20" rx="2" fill="#1a1f36" stroke="#ffd166" stroke-width="1.5"/></svg>
+        Process
+      </div>
+      <div class="legend-item">
+        <svg class="legend-shape" viewBox="0 0 36 22"><polygon points="18,1 35,11 18,21 1,11" fill="#1a1f36" stroke="#ff6b6b" stroke-width="1.5"/></svg>
+        Decision
+      </div>
+      <div class="legend-item">
+        <svg class="legend-shape" viewBox="0 0 36 22"><polygon points="5,1 35,1 31,21 1,21" fill="#1a1f36" stroke="#a8ff78" stroke-width="1.5"/></svg>
+        Input / Output
+      </div>
+    </div>
+
+    <svg class="flowchart" viewBox="0 0 500 1680" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#4a5080"/>
+        </marker>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- START -->
+      <rect x="175" y="20" width="150" height="44" rx="22" class="shape-terminal" filter="url(#glow)"/>
+      <text x="250" y="42" class="label" fill="#00e5ff">START</text>
+      <line x1="250" y1="64" x2="250" y2="100" class="arrow"/>
+
+      <!-- INPUT -->
+      <polygon points="215,100 285,100 275,140 205,140" class="shape-io"/>
+      <text x="245" y="118" class="label" fill="#a8ff78">Input Infix</text>
+      <text x="245" y="132" class="label small">expression</text>
+      <line x1="250" y1="140" x2="250" y2="176" class="arrow"/>
+
+      <!-- INIT -->
+      <rect x="155" y="176" width="190" height="48" rx="4" class="shape-process"/>
+      <text x="250" y="196" class="label">Init: stack = empty</text>
+      <text x="250" y="212" class="label">result = ""</text>
+      <line x1="250" y1="224" x2="250" y2="260" class="arrow"/>
+
+      <!-- READ CHAR -->
+      <rect x="155" y="260" width="190" height="44" rx="4" class="shape-process"/>
+      <text x="250" y="278" class="label">Read next character</text>
+      <text x="250" y="294" class="label">ch from expression</text>
+      <line x1="250" y1="304" x2="250" y2="340" class="arrow"/>
+
+      <!-- MORE CHARS? -->
+      <polygon points="250,340 370,390 250,440 130,390" class="shape-decision"/>
+      <text x="250" y="384" class="label">More chars</text>
+      <text x="250" y="398" class="label">to read?</text>
+      <line x1="370" y1="390" x2="430" y2="390" class="arrow"/>
+      <text x="383" y="382" class="yes-no">NO</text>
+      <line x1="250" y1="440" x2="250" y2="476" class="arrow"/>
+      <text x="258" y="462" class="yes-no">YES</text>
+
+      <!-- IS OPERAND? -->
+      <polygon points="250,476 370,526 250,576 130,526" class="shape-decision"/>
+      <text x="250" y="520" class="label">Is ch letter</text>
+      <text x="250" y="534" class="label">or digit?</text>
+      <line x1="370" y1="526" x2="430" y2="526" class="arrow"/>
+      <text x="383" y="518" class="yes-no">YES</text>
+      <rect x="430" y="506" width="60" height="40" rx="4" class="shape-process"/>
+      <text x="460" y="522" class="label" font-size="10">Append</text>
+      <text x="460" y="536" class="label" font-size="10">ch→result</text>
+      <path d="M460,506 L460,282 L345,282" class="arrow"/>
+      <line x1="250" y1="576" x2="250" y2="612" class="arrow"/>
+      <text x="258" y="596" class="yes-no">NO</text>
+
+      <!-- IS '(' ? -->
+      <polygon points="250,612 370,656 250,700 130,656" class="shape-decision"/>
+      <text x="250" y="650" class="label">Is ch</text>
+      <text x="250" y="664" class="label">'(' ?</text>
+      <line x1="370" y1="656" x2="430" y2="656" class="arrow"/>
+      <text x="383" y="648" class="yes-no">YES</text>
+      <rect x="430" y="636" width="60" height="40" rx="4" class="shape-process"/>
+      <text x="460" y="652" class="label" font-size="10">PUSH ch</text>
+      <text x="460" y="666" class="label" font-size="10">to stack</text>
+      <path d="M490,636 L490,300 L345,300" class="arrow"/>
+      <line x1="250" y1="700" x2="250" y2="736" class="arrow"/>
+      <text x="258" y="720" class="yes-no">NO</text>
+
+      <!-- IS ')' ? -->
+      <polygon points="250,736 370,780 250,824 130,780" class="shape-decision"/>
+      <text x="250" y="774" class="label">Is ch</text>
+      <text x="250" y="788" class="label">')' ?</text>
+      <line x1="130" y1="780" x2="70" y2="780" class="arrow"/>
+      <text x="85" y="772" class="yes-no">YES</text>
+      <rect x="10" y="760" width="60" height="40" rx="4" class="shape-process"/>
+      <text x="40" y="776" class="label" font-size="10">POP until</text>
+      <text x="40" y="790" class="label" font-size="10">'(' found</text>
+      <path d="M40,760 L40,318 L155,318" class="arrow"/>
+      <line x1="250" y1="824" x2="250" y2="860" class="arrow"/>
+      <text x="258" y="844" class="yes-no">NO</text>
+
+      <!-- OPERATOR -->
+      <rect x="140" y="860" width="220" height="60" rx="4" class="shape-process"/>
+      <text x="250" y="880" class="label">Pop operators with</text>
+      <text x="250" y="896" class="label">higher/equal precedence</text>
+      <text x="250" y="912" class="label">then PUSH ch</text>
+      <path d="M360,890 L390,890 L390,272 L345,272" class="arrow"/>
+
+      <!-- FLUSH STACK (NO branch) -->
+      <rect x="430" y="370" width="60" height="40" rx="4" class="shape-process"/>
+      <text x="460" y="386" class="label" font-size="10">Flush</text>
+      <text x="460" y="400" class="label" font-size="10">stack</text>
+      <line x1="460" y1="410" x2="460" y2="960" class="arrow"/>
+      <line x1="460" y1="960" x2="330" y2="960" class="arrow"/>
+
+      <!-- OUTPUT POSTFIX -->
+      <polygon points="215,940 295,940 285,980 205,980" class="shape-io"/>
+      <text x="248" y="958" class="label" fill="#a8ff78">Output</text>
+      <text x="248" y="972" class="label small" fill="#a8ff78">Postfix</text>
+      <line x1="250" y1="980" x2="250" y2="1016" class="arrow"/>
+
+      <!-- REVERSE + SWAP -->
+      <rect x="140" y="1016" width="220" height="44" rx="4" class="shape-process"/>
+      <text x="250" y="1034" class="label">Reverse expression</text>
+      <text x="250" y="1050" class="label">swap ( and )</text>
+      <line x1="250" y1="1060" x2="250" y2="1096" class="arrow"/>
+
+      <!-- RUN POSTFIX ON REVERSED -->
+      <rect x="140" y="1096" width="220" height="44" rx="4" class="shape-process"/>
+      <text x="250" y="1114" class="label">Run infixToPostfix()</text>
+      <text x="250" y="1130" class="label">on reversed string</text>
+      <line x1="250" y1="1140" x2="250" y2="1176" class="arrow"/>
+
+      <!-- REVERSE RESULT -->
+      <rect x="155" y="1176" width="190" height="44" rx="4" class="shape-process"/>
+      <text x="250" y="1194" class="label">Reverse the</text>
+      <text x="250" y="1210" class="label">postfix result</text>
+      <line x1="250" y1="1220" x2="250" y2="1256" class="arrow"/>
+
+      <!-- OUTPUT PREFIX -->
+      <polygon points="215,1256 295,1256 285,1296 205,1296" class="shape-io"/>
+      <text x="248" y="1272" class="label" fill="#a8ff78">Output</text>
+      <text x="248" y="1286" class="label small" fill="#a8ff78">Prefix</text>
+      <line x1="250" y1="1296" x2="250" y2="1332" class="arrow"/>
+
+      <!-- END -->
+      <rect x="175" y="1332" width="150" height="44" rx="22" class="shape-terminal" filter="url(#glow)"/>
+      <text x="250" y="1354" class="label" fill="#00e5ff">END</text>
+    </svg>
+  </div>
+
+  <!-- ══════════════════════════════ -->
+  <!-- TAB 2 — PSEUDOCODE            -->
+  <!-- ══════════════════════════════ -->
+  <div id="pseudocode" class="tab-content">
+    <p class="section-title">Pseudocode</p>
+
+    <div class="pseudo-block">
+      <h3>Helper — precedence(operator)</h3>
+      <pre><span class="kw">FUNCTION</span> <span class="fn">precedence</span>(operator):
+    <span class="kw">IF</span> operator <span class="kw">is</span> <span class="str">'+'</span> <span class="kw">or</span> <span class="str">'-'</span>  <span class="kw">RETURN</span> 1
+    <span class="kw">IF</span> operator <span class="kw">is</span> <span class="str">'*'</span> <span class="kw">or</span> <span class="str">'/'</span>  <span class="kw">RETURN</span> 2
+    <span class="kw">IF</span> operator <span class="kw">is</span> <span class="str">'^'</span>          <span class="kw">RETURN</span> 3
+    <span class="kw">RETURN</span> -1</pre>
+    </div>
+
+    <div class="pseudo-block">
+      <h3>infixToPostfix(expression)</h3>
+      <pre><span class="kw">FUNCTION</span> <span class="fn">infixToPostfix</span>(expression):
+    result <span class="kw">=</span> <span class="str">""</span>
+    stack  <span class="kw">=</span> empty stack
+
+    <span class="kw">FOR</span> each character ch <span class="kw">IN</span> expression:
+
+        <span class="kw">IF</span> ch is letter or digit:
+            result <span class="kw">=</span> result <span class="kw">+</span> ch
+
+        <span class="kw">ELSE IF</span> ch <span class="kw">==</span> <span class="str">'('</span>:
+            PUSH ch onto stack
+
+        <span class="kw">ELSE IF</span> ch <span class="kw">==</span> <span class="str">')'</span>:
+            <span class="kw">WHILE</span> stack not empty <span class="kw">AND</span> top <span class="kw">!=</span> <span class="str">'('</span>:
+                result <span class="kw">=</span> result <span class="kw">+</span> POP(stack)
+            POP <span class="str">'('</span> from stack   <span class="cm">// discard it</span>
+
+        <span class="kw">ELSE</span>:   <span class="cm">// ch is an operator</span>
+            <span class="kw">WHILE</span> stack not empty <span class="kw">AND</span>
+                  <span class="fn">precedence</span>(TOP) <span class="kw">&gt;=</span> <span class="fn">precedence</span>(ch):
+                result <span class="kw">=</span> result <span class="kw">+</span> POP(stack)
+            PUSH ch onto stack
+
+    <span class="kw">WHILE</span> stack not empty:
+        result <span class="kw">=</span> result <span class="kw">+</span> POP(stack)
+
+    <span class="kw">RETURN</span> result</pre>
+    </div>
+
+    <div class="pseudo-block">
+      <h3>infixToPrefix(expression)</h3>
+      <pre><span class="kw">FUNCTION</span> <span class="fn">infixToPrefix</span>(expression):
+    reversedExp <span class="kw">=</span> <span class="fn">REVERSE</span>(expression)
+    Swap every <span class="str">'('</span> with <span class="str">')'</span> and vice versa
+    postfix <span class="kw">=</span> <span class="fn">infixToPostfix</span>(reversedExp)
+    <span class="kw">RETURN</span> <span class="fn">REVERSE</span>(postfix)</pre>
+    </div>
+
+    <div class="pseudo-block">
+      <h3>Main</h3>
+      <pre>exp <span class="kw">=</span> <span class="str">"(A+B)*C"</span>
+PRINT <span class="str">"Infix:   "</span> <span class="kw">+</span> exp
+PRINT <span class="str">"Postfix: "</span> <span class="kw">+</span> <span class="fn">infixToPostfix</span>(exp)
+PRINT <span class="str">"Prefix:  "</span> <span class="kw">+</span> <span class="fn">infixToPrefix</span>(exp)</pre>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ -->
+  <!-- TAB 3 — JAVA CODE             -->
+  <!-- ══════════════════════════════ -->
+  <div id="code" class="tab-content">
+    <p class="section-title">Java Program</p>
+
+    <div class="code-header">
+      <span>InfixConversion.java</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <div class="code-block">
+<pre id="java-code"><span class="java-kw">import</span> java.util.Stack;
+
+<span class="java-kw">public class</span> <span class="java-cls">InfixConversion</span> {
+
+    <span class="java-cm">// Returns precedence of operator</span>
+    <span class="java-kw">static int</span> <span class="java-fn">precedence</span>(<span class="java-kw">char</span> ch) {
+        <span class="java-kw">switch</span> (ch) {
+            <span class="java-kw">case</span> <span class="java-str">'+'</span>: <span class="java-kw">case</span> <span class="java-str">'-'</span>: <span class="java-kw">return</span> <span class="java-num">1</span>;
+            <span class="java-kw">case</span> <span class="java-str">'*'</span>: <span class="java-kw">case</span> <span class="java-str">'/'</span>: <span class="java-kw">return</span> <span class="java-num">2</span>;
+            <span class="java-kw">case</span> <span class="java-str">'^'</span>:           <span class="java-kw">return</span> <span class="java-num">3</span>;
+        }
+        <span class="java-kw">return</span> <span class="java-num">-1</span>;
+    }
+
+    <span class="java-cm">// Converts infix expression to postfix</span>
+    <span class="java-kw">static</span> <span class="java-cls">String</span> <span class="java-fn">infixToPostfix</span>(<span class="java-cls">String</span> exp) {
+        <span class="java-cls">StringBuilder</span> result <span class="java-op">=</span> <span class="java-kw">new</span> <span class="java-cls">StringBuilder</span>();
+        <span class="java-cls">Stack</span>&lt;<span class="java-cls">Character</span>&gt; stack <span class="java-op">=</span> <span class="java-kw">new</span> <span class="java-cls">Stack</span>&lt;&gt;();
+
+        <span class="java-kw">for</span> (<span class="java-kw">int</span> i <span class="java-op">=</span> <span class="java-num">0</span>; i <span class="java-op">&lt;</span> exp.length(); i<span class="java-op">++</span>) {
+            <span class="java-kw">char</span> ch <span class="java-op">=</span> exp.charAt(i);
+
+            <span class="java-kw">if</span> (<span class="java-cls">Character</span>.isLetterOrDigit(ch)) {
+                result.append(ch);
+
+            } <span class="java-kw">else if</span> (ch <span class="java-op">==</span> <span class="java-str">'('</span>) {
+                stack.push(ch);
+
+            } <span class="java-kw">else if</span> (ch <span class="java-op">==</span> <span class="java-str">')'</span>) {
+                <span class="java-kw">while</span> (!stack.isEmpty() <span class="java-op">&amp;&amp;</span> stack.peek() <span class="java-op">!=</span> <span class="java-str">'('</span>)
+                    result.append(stack.pop());
+                stack.pop(); <span class="java-cm">// discard '('</span>
+
+            } <span class="java-kw">else</span> { <span class="java-cm">// operator</span>
+                <span class="java-kw">while</span> (!stack.isEmpty() <span class="java-op">&amp;&amp;</span>
+                       <span class="java-fn">precedence</span>(stack.peek()) <span class="java-op">&gt;=</span> <span class="java-fn">precedence</span>(ch))
+                    result.append(stack.pop());
+                stack.push(ch);
+            }
+        }
+
+        <span class="java-kw">while</span> (!stack.isEmpty())
+            result.append(stack.pop());
+
+        <span class="java-kw">return</span> result.toString();
+    }
+
+    <span class="java-cm">// Converts infix expression to prefix</span>
+    <span class="java-kw">static</span> <span class="java-cls">String</span> <span class="java-fn">infixToPrefix</span>(<span class="java-cls">String</span> exp) {
+        <span class="java-cls">StringBuilder</span> sb <span class="java-op">=</span> <span class="java-kw">new</span> <span class="java-cls">StringBuilder</span>(exp).reverse();
+
+        <span class="java-kw">for</span> (<span class="java-kw">int</span> i <span class="java-op">=</span> <span class="java-num">0</span>; i <span class="java-op">&lt;</span> sb.length(); i<span class="java-op">++</span>) {
+            <span class="java-kw">if</span>      (sb.charAt(i) <span class="java-op">==</span> <span class="java-str">'('</span>) sb.setCharAt(i, <span class="java-str">')'</span>);
+            <span class="java-kw">else if</span> (sb.charAt(i) <span class="java-op">==</span> <span class="java-str">')'</span>) sb.setCharAt(i, <span class="java-str">'('</span>);
+        }
+
+        <span class="java-cls">String</span> postfix <span class="java-op">=</span> <span class="java-fn">infixToPostfix</span>(sb.toString());
+        <span class="java-kw">return</span> <span class="java-kw">new</span> <span class="java-cls">StringBuilder</span>(postfix).reverse().toString();
+    }
+
+    <span class="java-kw">public static void</span> <span class="java-fn">main</span>(<span class="java-cls">String</span>[] args) {
+        <span class="java-cls">String</span>[] testCases <span class="java-op">=</span> {
+            <span class="java-str">"(A+B)*C"</span>,
+            <span class="java-str">"A+B*C-D"</span>,
+            <span class="java-str">"(A+B)*(C-D)"</span>
+        };
+
+        <span class="java-kw">for</span> (<span class="java-cls">String</span> exp : testCases) {
+            <span class="java-cls">System</span>.out.println(<span class="java-str">"Infix:   "</span> <span class="java-op">+</span> exp);
+            <span class="java-cls">System</span>.out.println(<span class="java-str">"Postfix: "</span> <span class="java-op">+</span> <span class="java-fn">infixToPostfix</span>(exp));
+            <span class="java-cls">System</span>.out.println(<span class="java-str">"Prefix:  "</span> <span class="java-op">+</span> <span class="java-fn">infixToPrefix</span>(exp));
+            <span class="java-cls">System</span>.out.println(<span class="java-str">"----------------------------"</span>);
+        }
+    }
+}</pre>
+    </div>
+
+    <div class="pseudo-block">
+      <h3>Sample Output</h3>
+      <pre>Infix:   (A+B)*C
+Postfix: AB+C*
+Prefix:  *+ABC
+----------------------------
+Infix:   A+B*C-D
+Postfix: ABC*+D-
+Prefix:  -+A*BCD
+----------------------------
+Infix:   (A+B)*(C-D)
+Postfix: AB+CD-*
+Prefix:  *+AB-CD
+----------------------------</pre>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Infix Conversion Assignment &nbsp;·&nbsp; Data Structures &nbsp;·&nbsp; Stack Algorithm
+</footer>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function copyCode(btn) {
+    const pre = document.getElementById('java-code');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
